@@ -7,15 +7,20 @@ fn main() {
     // Create a new Cursive root
     let mut siv = Cursive::default();
 
-    // let output = Command::new("cmd")
-    // .args(&["/c", "dir"])
-    // .output()
-    // .expect("Failed to execute command!");
-
-    let output = Command::new("cmd")
-    .args(&["/c", "echo HOW TO PIPE EXTERNAL COMMANDS FROM CURRENT PATH !!"])
-    .output()
-    .expect("Failed to execute command!");
+    // Cross-platform command execution
+    let output = if cfg!(target_os = "windows") {
+        // Windows: use cmd
+        Command::new("cmd")
+            .args(&["/c", "dir"])
+            .output()
+            .expect("Failed to execute command!")
+    } else {
+        // Unix-like systems (Linux, macOS): use sh
+        Command::new("sh")
+            .args(&["-c", "ls -la"])
+            .output()
+            .expect("Failed to execute command!")
+    };
 
     let output_str = String::from_utf8_lossy(&output.stdout);
 
